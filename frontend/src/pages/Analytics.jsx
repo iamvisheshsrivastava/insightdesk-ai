@@ -81,15 +81,17 @@ export default function Analytics() {
   const [data,    setData]    = useState(null)
   const [loading, setLoading] = useState(false)
   const [days,    setDays]    = useState(30)
+  const [error,   setError]   = useState(null)
 
   async function fetchSummary() {
-    setLoading(true)
+    setLoading(true); setError(null)
     try {
       const res = await fetch(`/api/analytics/summary?days=${days}`)
       if (!res.ok) throw new Error(`${res.status}`)
       setData(await res.json())
-    } catch {
+    } catch (err) {
       setData(null)
+      setError(err.message || 'Failed to load analytics')
     } finally {
       setLoading(false)
     }
@@ -137,8 +139,15 @@ export default function Analytics() {
         </div>
       )}
 
+      {/* Error */}
+      {!loading && error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 mb-5">
+          <strong>Failed to load analytics:</strong> {error}
+        </div>
+      )}
+
       {/* Empty */}
-      {!loading && !data && (
+      {!loading && !data && !error && (
         <div className="bg-white rounded-xl border border-slate-200 p-10 text-center">
           <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
             <Activity size={20} className="text-slate-400" />

@@ -33,15 +33,17 @@ function ProgressBar({ label, value, max = 100, color }) {
 export default function Monitoring() {
   const [status,  setStatus]  = useState(null)
   const [loading, setLoading] = useState(false)
+  const [error,   setError]   = useState(null)
 
   async function fetchStatus() {
-    setLoading(true)
+    setLoading(true); setError(null)
     try {
       const res = await fetch('/api/monitoring/status')
       if (!res.ok) throw new Error(`${res.status}`)
       setStatus(await res.json())
-    } catch {
+    } catch (err) {
       setStatus(null)
+      setError(err.message || 'Failed to load monitoring data')
     } finally {
       setLoading(false)
     }
@@ -82,8 +84,15 @@ export default function Monitoring() {
         </div>
       )}
 
+      {/* Error */}
+      {!loading && error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 mb-5">
+          <strong>Failed to load monitoring data:</strong> {error}
+        </div>
+      )}
+
       {/* Empty */}
-      {!loading && !status && (
+      {!loading && !status && !error && (
         <div className="bg-white rounded-xl border border-slate-200 p-10 text-center">
           <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
             <Activity size={20} className="text-slate-400" />

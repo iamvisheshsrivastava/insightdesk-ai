@@ -32,16 +32,18 @@ export default function Anomalies() {
   const [severity,  setSeverity]  = useState('All')
   const [anomalies, setAnomalies] = useState(null)
   const [loading,   setLoading]   = useState(false)
+  const [error,     setError]     = useState(null)
 
   async function fetchAnomalies() {
-    setLoading(true)
+    setLoading(true); setError(null)
     try {
       const res = await fetch('/api/anomalies/recent')
       if (!res.ok) throw new Error(`${res.status}`)
       const data = await res.json()
       setAnomalies(data.anomalies || [])
-    } catch {
+    } catch (err) {
       setAnomalies([])
+      setError(err.message || 'Failed to load anomalies')
     } finally {
       setLoading(false)
     }
@@ -105,6 +107,12 @@ export default function Anomalies() {
         ))}
       </div>
 
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 mb-5">
+          <strong>Failed to load anomalies:</strong> {error}
+        </div>
+      )}
+
       {/* List */}
       {loading && (
         <div className="bg-white rounded-xl border border-slate-200 p-10 text-center">
@@ -113,7 +121,7 @@ export default function Anomalies() {
         </div>
       )}
 
-      {!loading && filtered.length === 0 && (
+      {!loading && !error && filtered.length === 0 && (
         <div className="bg-white rounded-xl border border-slate-200 p-10 text-center">
           <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
             <ShieldAlert size={20} className="text-slate-400" />
