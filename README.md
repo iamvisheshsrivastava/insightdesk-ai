@@ -86,3 +86,7 @@ The app is containerised and deployed to Render (free tier) via `render.yaml`:
 1. On [Render](https://render.com), choose **New > Blueprint** and point it at this repo.
 2. Deploy. Render auto-redeploys on every push to `main` (`autoDeployTrigger: commit`).
 3. Confirm it's running via `/health`.
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup steps, and check issues labeled [`good first issue`](https://github.com/iamvisheshsrivastava/insightdesk-ai/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) if you want a place to start.
